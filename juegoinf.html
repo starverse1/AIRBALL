@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AIRBALL – Juego</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  html,body {
+    margin:0;
+    padding:0;
+    background:#87ceeb;
+    overflow:hidden;
+    font-family:'Press Start 2P',cursive;
+  }
+  canvas { display:block; }
+
+  #hud {
+    position:absolute;
+    top:10px;
+    left:0;
+    right:0;
+    font-size:12px;
+    display:flex;
+    justify-content:space-between;
+    padding:0 20px;
+  }
+  #monedas {
+    background:linear-gradient(90deg,red,orange,yellow,green,blue,violet);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+
+  #overlay {
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:rgba(40,40,40,0.7);
+    border-radius:15px;
+    width:250px;
+    height:150px;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    animation:float 4s ease-in-out infinite;
+  }
+  #overlay h2 { color:white; font-size:14px; margin-bottom:10px; }
+  #overlay p { color:white; font-size:8px; margin-bottom:15px; }
+  #overlay button {
+    font-family:'Press Start 2P';
+    padding:6px 10px;
+    margin:4px;
+    border:none;
+    cursor:pointer;
+    font-size:8px;
+  }
+  #si { background:green; color:white; }
+  #no { background:red; color:white; }
+  @keyframes float {
+    0%,100% { transform:translate(-50%,-50%) translateY(0); }
+    50% { transform:translate(-50%,-50%) translateY(-10px); }
+  }
+
+  /* Cuadro de inicio con solo "¡CLIC, CLIC!" */
+  #inicio {
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:180px;
+    height:80px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Press Start 2P';
+    font-size:14px;
+    cursor:pointer;
+    border-radius:12px;
+    color:white;
+    border:3px solid;
+    animation:rainbowBorder 3s linear infinite;
+  }
+  @keyframes rainbowBorder {
+    0%{border-color:red;}
+    14%{border-color:orange;}
+    28%{border-color:yellow;}
+    42%{border-color:green;}
+    57%{border-color:blue;}
+    71%{border-color:indigo;}
+    85%{border-color:violet;}
+    100%{border-color:red;}
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div>MONEDAS: <span id="monedas">0</span></div>
+  <div>PUNTOS: <span id="puntos">0</span></div>
+</div>
+
+<div id="overlay">
+  <h2>CHOCASTE</h2>
+  <p>¿DESEAS REINICIAR?</p>
+  <div>
+    <button id="si">SI</button>
+    <button id="no">NO</button>
+  </div>
+</div>
+
+<!-- Texto de inicio -->
+<div id="inicio">¡CLIC, CLIC!</div>
+
+<audio id="pip" src="assets/pip.mp3"></audio>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const overlay=document.getElementById("overlay");
+const btnSi=document.getElementById("si");
+const btnNo=document.getElementById("no");
+const pip=document.getElementById("pip");
+const inicio=document.getElementById("inicio");
+
+let w,h,scale=1;
+function resize(){
+  w=window.innerWidth;
+  h=window.innerHeight;
+  canvas.width=w;
+  canvas.height=h;
+  scale=w/400;
+}
+window.addEventListener("resize",resize);
+resize();
+
+let bola={x:100*scale,y:h/2,vy:0,r:8*scale};
+let gravedad=0.3*scale;
+let jugando=false;
+let muerto=false;
+let tubos=[];
+let distanciaMin=180*scale;
+let puntos=0,monedas=0;
+let sueloY=h-60*scale;
+
+// Fondos pegados al suelo
+let arboles=[...Array(4)].map(()=>({x:Math.random()*w,y:sueloY,emoji:Math.random()<0.5?"🌳":"🌲"}));
+let casas=[...Array(3)].map(()=>({x:Math.random()*w,y:sueloY,emoji:["🏠","🏫","🏢","⛺"][Math.floor(Math.random()*4)]}));
+let nubes=[...Array(3)].map(()=>({x:Math.random()*w,y:Math.random()*100*scale+20*scale,emoji:"☁️"}));
+
+const probs=[75,50,28,20,16,10,6,3,2,1];
+function valorMoneda(){
+  let r=Math.random()*100,sum=0;
+  for(let i=0;i<probs.length;i++){ sum+=probs[i]; if(r<=sum)return i+1; }
+  return 1;
+}
+let monedasArr=[];
+
+canvas.addEventListener("click",()=>{
+  if(muerto) return; // no salta si está muerto
+  if(!jugando){
+    jugando=true;
+    inicio.style.display="none";
+  }
+  bola.vy=-6*scale;
+});
+
+function crearTubo(){
+  if(tubos.length==0 || w-tubos[tubos.length-1].x>distanciaMin){
+    let y=Math.random()*(h/3)+150*scale;
+    tubos.push({x:w,y});
+  }
+}
+function crearMoneda(xPos){
+  let val=valorMoneda();
+  monedasArr.push({x:xPos+80*scale,y:Math.random()*(h-200*scale)+50*scale,val});
+}
+
+function dibujarFondo(){
+  ctx.fillStyle="#6ed96e";
+  ctx.fillRect(0,sueloY,w,h-sueloY);
+  ctx.font=`${28*scale}px 'Press Start 2P'`;
+
+  casas.forEach(c=>{
+    ctx.fillText(c.emoji,c.x,sueloY);
+    c.x-=0.4*scale;
+    if(c.x<-60*scale)c.x=w+Math.random()*100*scale;
+  });
+  arboles.forEach(a=>{
+    ctx.fillText(a.emoji,a.x,sueloY);
+    a.x-=0.6*scale;
+    if(a.x<-60*scale)a.x=w+Math.random()*100*scale;
+  });
+  nubes.forEach(n=>{
+    ctx.fillText(n.emoji,n.x,n.y);
+    n.x-=0.2*scale;
+    if(n.x<-60*scale)n.x=w+Math.random()*100*scale;
+  });
+}
+
+function dibujarTubos(){
+  ctx.fillStyle="green";
+  tubos.forEach(t=>{
+    ctx.fillRect(t.x,0,60*scale,t.y-70*scale);
+    ctx.fillRect(t.x,t.y+90*scale,60*scale,h-t.y-90*scale);
+  });
+}
+function dibujarMonedas(){
+  ctx.font=`${10*scale}px 'Press Start 2P'`;
+  monedasArr.forEach(m=>{
+    ctx.fillStyle="gold";
+    ctx.fillText("🟡",m.x,m.y);
+    ctx.fillText("x"+m.val,m.x,m.y-10*scale);
+  });
+}
+function moverTodo(){
+  tubos.forEach(t=>t.x-=2*scale);
+  tubos=tubos.filter(t=>t.x>-60*scale);
+  monedasArr.forEach(m=>m.x-=2*scale);
+  monedasArr=monedasArr.filter(m=>m.x>-30*scale);
+}
+function colisionTubos(){
+  for(let t of tubos){
+    if(bola.x+bola.r>t.x && bola.x-bola.r<t.x+60*scale){
+      if(bola.y-bola.r<t.y-70*scale || bola.y+bola.r>t.y+90*scale){
+        finJuego();
+        return;
+      }
+    }
+  }
+  if(bola.y+bola.r>=sueloY){
+    bola.y=sueloY-bola.r;
+    finJuego();
+  }
+}
+function recogerMonedas(){
+  monedasArr.forEach((m,i)=>{
+    if(Math.hypot(bola.x-m.x,bola.y-m.y)<20*scale){
+      monedas+=m.val;
+      monedasArr.splice(i,1);
+      localStorage.setItem("monedasTotales",monedas);
+    }
+  });
+}
+function finJuego(){
+  jugando=false;
+  muerto=true;
+  bola.vy=0;
+  overlay.style.display="flex";
+}
+btnSi.onclick=()=>window.location.reload();
+btnNo.onclick=()=>window.location.href="menu.html";
+
+function actualizar(){
+  ctx.clearRect(0,0,w,h);
+  dibujarFondo();
+  if(jugando && !muerto){
+    crearTubo();
+    moverTodo();
+    tubos.forEach(t=>{ if(Math.abs(t.x-bola.x)<1) { puntos++; pip.play(); } });
+    if(Math.random()<0.01)crearMoneda(w);
+    bola.vy+=gravedad;
+    bola.y+=bola.vy;
+    colisionTubos();
+    recogerMonedas();
+  }
+  dibujarTubos();
+  dibujarMonedas();
+  ctx.beginPath();
+  ctx.arc(bola.x,bola.y,bola.r,0,Math.PI*2);
+  ctx.fillStyle="red";
+  ctx.fill();
+
+  document.getElementById("puntos").textContent=puntos;
+  document.getElementById("monedas").textContent=monedas;
+  requestAnimationFrame(actualizar);
+}
+ctx.font=`${16*scale}px 'Press Start 2P'`;
+actualizar();
+</script>
+</body>
+</html>

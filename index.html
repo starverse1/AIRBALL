@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIRBALL – Cargando...</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+    color: #fff;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Press Start 2P', sans-serif;
+    overflow: hidden;
+  }
+
+  /* 🎨 Título con efecto rainbow */
+  h1 {
+    font-size: 32px;
+    background: linear-gradient(90deg, red, orange, yellow, green, cyan, blue, violet, red);
+    background-size: 400%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rainbowShift 4s linear infinite;
+    text-shadow: 0 0 15px #fff5, 0 0 30px #f003;
+    letter-spacing: 2px;
+    margin-bottom: 60px;
+  }
+
+  @keyframes rainbowShift {
+    0% { background-position: 0%; }
+    100% { background-position: 100%; }
+  }
+
+  /* 🔥 Barra de progreso */
+  #progressBox {
+    width: 80%;
+    max-width: 600px;
+    height: 25px;
+    border: 3px solid #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.1);
+    box-shadow: 0 0 12px #ff000044;
+  }
+
+  #progressBar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff0000, #ff4d4d, #ff1a1a);
+    box-shadow: 0 0 20px #ff0000;
+    transition: width 0.4s ease;
+  }
+
+  #progressText {
+    margin-top: 25px;
+    font-size: 14px;
+    color: #ff4444;
+    text-shadow: 0 0 10px #ff0000;
+  }
+
+  #tips {
+    margin-top: 60px;
+    font-size: 10px;
+    opacity: 0.8;
+    color: #aaa;
+  }
+
+  .fadeOut {
+    animation: fadeOut 1.2s forwards;
+  }
+
+  @keyframes fadeOut {
+    to { opacity: 0; transform: scale(1.1); }
+  }
+</style>
+</head>
+<body>
+  <h1>AIRBALL</h1>
+
+  <div id="progressBox">
+    <div id="progressBar"></div>
+  </div>
+  <div id="progressText">0%</div>
+
+  <div id="tips">🎮 GRACIAS POR JUGAR AIRBALL 🤑</div>
+
+  <!-- 🎵 Audio de carga desde /assets -->
+  <audio id="loadMusic" src="assets/loading_theme.mp3" preload="auto" loop></audio>
+  <audio id="finishSound" src="assets/startup_sound.mp3" preload="auto"></audio>
+
+<script>
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const body = document.body;
+const music = document.getElementById('loadMusic');
+const finishSound = document.getElementById('finishSound');
+
+let progress = 0;
+
+// Duración variable: entre 10 y 20 segundos
+let loadDuration = Math.random() * 10000 + 10000;
+
+// Iniciar música de fondo
+music.volume = 0.3;
+music.play().catch(()=>{}); // Evita bloqueo sin interacción
+
+function simulateLoad() {
+  if (progress >= 100) {
+    progressText.textContent = "100% - Listo";
+    progressBar.style.width = "100%";
+    setTimeout(() => {
+      music.pause();
+      finishSound.play();
+      body.classList.add("fadeOut");
+      setTimeout(() => { window.location.href = "menu.html"; }, 1000);
+    }, 800);
+    return;
+  }
+
+  // Carga “no lineal”: avanza entre 1% y 6% con pausas irregulares
+  let nextStep = Math.floor(Math.random() * 6) + 1;
+  let delay = Math.floor(Math.random() * 600) + 200;
+  progress = Math.min(100, progress + nextStep);
+  progressBar.style.width = progress + "%";
+  progressText.textContent = progress + "%";
+
+  setTimeout(simulateLoad, delay);
+}
+
+// Arranca después de un momento
+setTimeout(simulateLoad, 500);
+</script>
+</body>
+</html>

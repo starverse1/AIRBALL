@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tienda - AIRBALL</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+body {
+  background: radial-gradient(circle at center, #0a0a0a, #000);
+  color: white;
+  font-family: 'Press Start 2P', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 50px;
+}
+h2 {
+  font-size: 40px;
+  background: linear-gradient(90deg, red, orange, yellow, green, cyan, blue, violet, red);
+  background-size: 400%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rainbowShift 4s linear infinite;
+  margin-bottom: 40px;
+}
+@keyframes rainbowShift { 0% { background-position: 0%; } 100% { background-position: 100%; } }
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 350px;
+  padding: 15px 20px;
+  margin: 10px 0;
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px;
+}
+.item button {
+  padding: 10px 20px;
+  font-size: 14px;
+  border: none;
+  border-radius: 10px;
+  background: limegreen;
+  cursor: pointer;
+  color: black;
+  font-weight: bold;
+}
+.item button:hover { transform: scale(1.1); }
+#monedasTotales { font-size: 18px; margin-bottom: 20px; }
+a {
+  color: yellow;
+  margin-top: 40px;
+  text-decoration: none;
+  font-size: 18px;
+}
+a:hover { text-shadow: 0 0 10px yellow; }
+</style>
+</head>
+<body>
+<h2>TIENDA</h2>
+<div id="monedasTotales">Monedas: 0</div>
+
+<div class="item">
+  <span>💎 Bola Roja</span>
+  <button onclick="comprar(100)">Comprar 100</button>
+</div>
+<div class="item">
+  <span>💎 Bola Azul</span>
+  <button onclick="comprar(200)">Comprar 200</button>
+</div>
+<div class="item">
+  <span>💎 Bola Verde</span>
+  <button onclick="comprar(300)">Comprar 300</button>
+</div>
+
+<a href="menu.html">⬅ Volver al Menú</a>
+
+<script>
+let monedas = parseInt(localStorage.getItem("monedasTotales") || 0);
+const monedasDisplay = document.getElementById("monedasTotales");
+monedasDisplay.textContent = "Monedas: " + monedas;
+
+function comprar(costo){
+  if(monedas >= costo){
+    monedas -= costo;
+    alert("¡Compra exitosa!");
+    localStorage.setItem("monedasTotales", monedas);
+    monedasDisplay.textContent = "Monedas: " + monedas;
+  } else {
+    alert("No tienes suficientes monedas");
+  }
+}
+</script>
+</body>
+</html>

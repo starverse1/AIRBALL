@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIRBALL – Menú</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+  color: #fff;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Press Start 2P', sans-serif;
+}
+
+h1 {
+  font-size: 48px;
+  background: linear-gradient(90deg, red, orange, yellow, green, cyan, blue, violet, red);
+  background-size: 400%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rainbowShift 4s linear infinite;
+  text-shadow: 0 0 15px #fff5, 0 0 30px #f003;
+  letter-spacing: 2px;
+  margin-bottom: 60px;
+}
+
+@keyframes rainbowShift {
+  0% { background-position: 0%; }
+  100% { background-position: 100%; }
+}
+
+.menu-button {
+  margin: 15px;
+  font-size: 20px;
+  padding: 15px 40px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(90deg, #ff0000, #ff6600, #ffcc00);
+  color: #fff;
+  text-shadow: 0 0 5px black;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.menu-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px #ff0;
+}
+
+</style>
+</head>
+<body>
+<h1>AIRBALL</h1>
+
+<button class="menu-button" onclick="location.href='juegoinf.html'">🎮 JUGAR</button>
+<button class="menu-button" onclick="location.href='ajustes.html'">⚙️ AJUSTES</button>
+<button class="menu-button" onclick="location.href='tienda.html'">🛒 TIENDA</button>
+<button class="menu-button" onclick="location.href='info.html'">ℹ️ INFORMACIÓN</button>
+</body>
+</html>

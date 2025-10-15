@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajustes - AIRBALL</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+body {
+  background: radial-gradient(circle, #001133, #000000);
+  color: white;
+  font-family: 'Press Start 2P', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+h2 {
+  color: cyan;
+  text-shadow: 0 0 15px cyan;
+  font-size: 40px;
+  margin-bottom: 50px;
+}
+
+.slider-container {
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+label { margin-bottom: 10px; font-size: 16px; }
+input[type="range"] { width: 300px; }
+
+a {
+  color: yellow;
+  margin-top: 50px;
+  text-decoration: none;
+  font-size: 18px;
+}
+a:hover { text-shadow: 0 0 10px yellow; }
+</style>
+</head>
+<body>
+<h2>AJUSTES</h2>
+
+<div class="slider-container">
+  <label for="musicVol">🎵 Volumen Música: <span id="musicVolText">50%</span></label>
+  <input type="range" id="musicVol" min="0" max="100" value="50">
+</div>
+
+<div class="slider-container">
+  <label for="effectsVol">🔊 Volumen Efectos: <span id="effectsVolText">50%</span></label>
+  <input type="range" id="effectsVol" min="0" max="100" value="50">
+</div>
+
+<a href="menu.html">⬅ Volver al Menú</a>
+
+<script>
+const musicSlider = document.getElementById('musicVol');
+const effectsSlider = document.getElementById('effectsVol');
+const musicText = document.getElementById('musicVolText');
+const effectsText = document.getElementById('effectsVolText');
+
+musicSlider.value = localStorage.getItem('musicVol') || 50;
+effectsSlider.value = localStorage.getItem('effectsVol') || 50;
+musicText.textContent = musicSlider.value + "%";
+effectsText.textContent = effectsSlider.value + "%";
+
+musicSlider.addEventListener('input', () => {
+  musicText.textContent = musicSlider.value + "%";
+  localStorage.setItem('musicVol', musicSlider.value);
+});
+
+effectsSlider.addEventListener('input', () => {
+  effectsText.textContent = effectsSlider.value + "%";
+  localStorage.setItem('effectsVol', effectsSlider.value);
+});
+</script>
+</body>
+</html>
